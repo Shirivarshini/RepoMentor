@@ -19,3 +19,12 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+:root[data-theme='light'] {
+  --color-obsidian: #f5f3ef; --color-onyx: #ffffff; --color-carbon: #eeece8;
+  --color-graphite: #d9d5ce; --color-slate: #c8c2ba; --color-smoke: #a29a90;
+  --color-ash: #756e66; --color-steel: #625d57; --color-fog: #59534d;
+  --color-mist: #433f3a; --color-silver: #302d29; --color-bone: #201e1b;
+  --color-paper-white: #151310; --surface-hover: #e6e2dc; --surface-active: #e2ddd5;
+  --border-hover: #a99f95;
+}

@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 import ApiHealthBadge from '../components/ui/ApiHealthBadge'
+import ThemeToggle from '../components/ui/ThemeToggle'
 
 export default function AppLayout() {
   return (
@@ -19,6 +20,7 @@ export default function AppLayout() {
           >
             RepoMentor
           </Link>
+        <div className="ml-auto"><ThemeToggle /></div>
         </div>
       </header>
 

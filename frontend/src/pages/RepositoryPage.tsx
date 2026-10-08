@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, NavLink, useNavigate, useParams } from 'react-router-dom'
 import { ArrowUpRight, BookOpen, CheckCircle2, FileSearch, FolderTree, GitBranch, Layers, LayoutDashboard, Menu, MessageSquare, Network, RefreshCw, Route, Search, X } from 'lucide-react'
@@ -6,6 +6,7 @@ import { repositoryApi } from '../services/repositoryApi'
 import type { Repository } from '../types/repository'
 import SourceLinks from '../components/repository/SourceLinks'
 import { ArchitectureView, FilesView, FlowsView, ModulesView, SetupView, AskView } from './RepositoryViews'
+import ThemeToggle from '../components/ui/ThemeToggle'
 
 const tabs = [
   ['overview', 'Overview', LayoutDashboard], ['architecture', 'Architecture', Network],
@@ -47,7 +48,7 @@ export default function RepositoryPage() {
       <Link to="/" className="workspace-brand">RepoMentor</Link>
       <span className="workspace-repo"><GitBranch size={14} />{repo.owner} / {repo.name}</span>
       <span className={`status-badge ${current.status.toLowerCase()}`}><StatusIcon status={current.status} />{current.status}</span>
-      <div className="topbar-actions"><button className="ghost-button compact" disabled={retry.isPending || ['QUEUED', 'ANALYZING'].includes(current.status)} onClick={() => retry.mutate()}><RefreshCw size={14} />{retry.isPending ? 'Queuing…' : 'Reanalyze'}</button><a className="ghost-button compact" href={repo.url} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} /></a></div>
+      <div className="topbar-actions"><ThemeToggle /><button className="ghost-button compact" disabled={retry.isPending || ['QUEUED', 'ANALYZING'].includes(current.status)} onClick={() => retry.mutate()}><RefreshCw size={14} />{retry.isPending ? 'Queuing…' : 'Reanalyze'}</button><a className="ghost-button compact" href={repo.url} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} /></a></div>
     </header>
     <aside className={`workspace-sidebar ${navOpen ? 'open' : ''}`} aria-label="Repository navigation">
       <div className="sidebar-mobile-head"><strong>Repository sections</strong><button className="icon-button" aria-label="Close navigation" onClick={() => setNavOpen(false)}><X size={18} /></button></div>
@@ -76,8 +77,18 @@ function Overview({ repo }: { repo: Repository }) {
   ] as const
   return <>
     <div className="interactive-stats">{stats.map(([label, value, target]) => <Link key={label} className="stat-card" to={`/repositories/${repo.repository_id}/${target}`}><strong>{value ?? '—'}</strong><span>{label}</span><ArrowUpRight size={15} /></Link>)}</div>
-    <section className="summary-card"><p className="eyebrow">WHAT THIS REPOSITORY APPEARS TO BE</p><h2>{repo.summary?.purpose || 'A repository waiting for analysis.'}</h2><p>{repo.summary?.architecture_summary}</p><div className="summary-disclosure"><div><span className="eyebrow">EVIDENCE</span><p>Languages, dependency files, symbols, and imports found in this snapshot.</p></div><div><span className="eyebrow">INTERPRETATION</span><p>Structure is inferred from repository evidence and marked where execution order is not proven.</p></div></div></section>
-    <div className="overview-grid"><section className="panel"><p className="eyebrow">LANGUAGE COMPOSITION</p><h2>What it’s built with.</h2>{repo.languages.map(language => <div className="language-row" key={language.name}><div><span>{language.name}</span><span>{language.percentage}%</span></div><meter min={0} max={100} value={language.percentage} aria-label={`${language.name} share`} /></div>)}{!repo.languages.length && <p className="muted">No supported source languages detected.</p>}</section><section className="panel ask-invite"><MessageSquare size={24} /><p className="eyebrow">INVESTIGATE FURTHER</p><h2>Follow your curiosity.</h2><p className="muted">Ask about a feature, find a function, or work out where to start. Answers link back to repository evidence.</p><Link className="ghost-button" to={`/repositories/${repo.repository_id}/ask`}>Ask RepoMentor <ArrowUpRight size={14} /></Link></section></div>
+    <section className="summary-card"><p className="eyebrow">WHAT THIS REPOSITORY APPEARS TO BE</p><h2>{repo.summary?.purpose || 'A repository waiting for analysis.'}</h2><p>{repo.summary?.architecture_summary}</p><div className="summary-disclosure"><div><span className="eyebrow">EVIDENCE</span><p>Languages, dependency files, symbols, and imports found in this snapshot.</p></div><div><span className="eyebrow">INTERPRETATION</span><p>Structure is inferred from repository evidence and marked where execution order is not proven.</p></div></div></section>    <section className="repository-structure depth-card">
+      <div>
+        <p className="eyebrow">REPOSITORY STRUCTURE</p>
+        <h2>Explore the major areas.</h2>
+        <p className="muted">A compact spatial map of the codebase. Select a layer to inspect its module evidence.</p>
+      </div>
+      <div className="module-stack">
+        {repo.important_modules.slice(0, 4).map((module, index) => <Link key={module.id} to={`/repositories/${repo.repository_id}/modules`} style={{ '--stack-index': index } as CSSProperties}>
+          <small>MODULE {String(index + 1).padStart(2, '0')}</small><strong>{module.name}</strong><span>{module.purpose}</span>
+        </Link>)}
+      </div>
+    </section>    <div className="overview-grid"><section className="panel"><p className="eyebrow">LANGUAGE COMPOSITION</p><h2>What it’s built with.</h2>{repo.languages.map(language => <div className="language-row" key={language.name}><div><span>{language.name}</span><span>{language.percentage}%</span></div><meter min={0} max={100} value={language.percentage} aria-label={`${language.name} share`} /></div>)}{!repo.languages.length && <p className="muted">No supported source languages detected.</p>}</section><section className="panel ask-invite"><MessageSquare size={24} /><p className="eyebrow">INVESTIGATE FURTHER</p><h2>Follow your curiosity.</h2><p className="muted">Ask about a feature, find a function, or work out where to start. Answers link back to repository evidence.</p><Link className="ghost-button" to={`/repositories/${repo.repository_id}/ask`}>Ask RepoMentor <ArrowUpRight size={14} /></Link></section></div>
     <section className="panel start-here"><div className="section-heading"><div><p className="eyebrow">START HERE</p><h2>Your first files to read.</h2></div><Link className="text-link" to={`/repositories/${repo.repository_id}/files`}>Explore files <ArrowUpRight size={14} /></Link></div>{(expanded ? repo.important_files : repo.important_files.slice(0, 5)).map((file, index) => <div className="reading-row" key={file.path}><span className="reading-number">{String(index + 1).padStart(2, '0')}</span><div><SourceLinks repo={repo} sources={[{ file_path: file.path, start_line: null, end_line: null, symbol: null }]} /><p className="muted small">{file.reason}</p></div><span className="tag">{file.language ?? 'Documentation'}</span></div>)}{!repo.important_files.length && <p className="muted">No conventional entry or dependency files were detected.</p>}{repo.important_files.length > 5 && <button className="ghost-button compact" onClick={() => setExpanded(!expanded)}>{expanded ? 'Show fewer' : 'Show all recommended files'}</button>}</section>
   </>
 }
