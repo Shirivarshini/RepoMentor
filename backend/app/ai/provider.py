@@ -78,7 +78,7 @@ class GeminiProvider:
         match = re.search(r'"retryDelay"\s*:\s*"([0-9.]+)s"', response.text)
         if match:
             return float(match.group(1))
-        return min(2**attempt, 60) + random.uniform(0, 0.25)
+        return min(2.0**attempt, 60.0) + random.uniform(0, 0.25)
 
     async def embed(self, texts: list[str], *, query: bool = False) -> list[list[float]]:
         vectors = []

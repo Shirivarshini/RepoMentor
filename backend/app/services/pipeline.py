@@ -82,8 +82,7 @@ class JobRunner:
                     vectors = [cache[chunk_hash(c)] for c in result["chunks"]]
                 except AppError as exc:
                     result["warnings"].append(
-                        "Embeddings unavailable. Structural analysis is complete; "
-                        f"{exc.message}"
+                        f"Embeddings unavailable. Structural analysis is complete; {exc.message}"
                     )
                 await self.store.progress(repository_id, "GENERATING_INSIGHTS", 85)
                 views = insights(result)

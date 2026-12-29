@@ -158,7 +158,7 @@ def analyze(
 
 def insights(result: dict[str, Any]) -> dict[str, Any]:
     files = result["files"]
-    paths = {f["path"] for f in files}
+    paths: set[str] = {f["path"] for f in files}
 
     def resolve_import(base: str) -> str | None:
         """Resolve an import to an analyzed file, including repositories in a subdirectory."""
@@ -180,10 +180,14 @@ def insights(result: dict[str, Any]) -> dict[str, Any]:
             if "." in layer:
                 return ("backend-app", "Backend application", "backend")
             labels = {
-                "api": ("API", "api"), "services": ("Services", "service"),
-                "ai": ("AI & retrieval", "ai"), "db": ("Database access", "database"),
-                "models": ("Data models", "model"), "analyzers": ("Code analysis", "analyzer"),
-                "github": ("GitHub integration", "external"), "core": ("Application core", "core"),
+                "api": ("API", "api"),
+                "services": ("Services", "service"),
+                "ai": ("AI & retrieval", "ai"),
+                "db": ("Database access", "database"),
+                "models": ("Data models", "model"),
+                "analyzers": ("Code analysis", "analyzer"),
+                "github": ("GitHub integration", "external"),
+                "core": ("Application core", "core"),
             }
             label, kind = labels.get(layer, (f"Backend / {layer}", "backend"))
             return (f"backend-app-{layer}", label, kind)
@@ -192,8 +196,10 @@ def insights(result: dict[str, Any]) -> dict[str, Any]:
             if "." in layer:
                 return ("frontend-app", "Frontend application", "frontend")
             labels = {
-                "pages": ("Application screens", "ui"), "components": ("UI components", "ui"),
-                "services": ("Frontend API client", "client"), "types": ("Frontend types", "model"),
+                "pages": ("Application screens", "ui"),
+                "components": ("UI components", "ui"),
+                "services": ("Frontend API client", "client"),
+                "types": ("Frontend types", "model"),
             }
             label, kind = labels.get(layer, (f"Frontend / {layer}", "frontend"))
             return (f"frontend-src-{layer}", label, kind)
@@ -235,9 +241,8 @@ def insights(result: dict[str, Any]) -> dict[str, Any]:
             edges.add((a, b))
     nodes = []
     for component in components.values():
-        component["description"] = (
-            f"{len(component['files'])} analyzed files in the {component['label'].lower()} component."
-        )
+        count, label = len(component["files"]), component["label"].lower()
+        component["description"] = f"{count} analyzed files in the {label} component."
         nodes.append(component)
     graph = {
         "nodes": nodes,
